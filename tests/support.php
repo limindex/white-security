@@ -1,9 +1,35 @@
 <?php
 // 테스트용 임시 저장소 루트를 만든다. 실제 issues/ 는 건드리지 않는다.
 require_once __DIR__ . '/../src/bootstrap.php';
+/** 테스트 임시 폴더 경로: 테스트가 끝나면(정상·실패 모두) 지운다 */
+function ws_tmp_root(string $prefix = 'ws-test-'): string
+{
+    static $roots = null;
+    if ($roots === null) {
+        $roots = [];
+        register_shutdown_function(function () use (&$roots) {
+            foreach ($roots as $r) ws_rm_tree($r);
+        });
+    }
+    $root = sys_get_temp_dir() . '/' . $prefix . bin2hex(random_bytes(4));
+    $roots[] = $root;
+    return $root;
+}
+
+function ws_rm_tree(string $dir): void
+{
+    if (!is_dir($dir) || is_link($dir)) { if (is_file($dir) || is_link($dir)) @unlink($dir); return; }
+    foreach (scandir($dir) ?: [] as $f) {
+        if ($f === '.' || $f === '..') continue;
+        $p = $dir . '/' . $f;
+        is_dir($p) && !is_link($p) ? ws_rm_tree($p) : @unlink($p);
+    }
+    @rmdir($dir);
+}
+
 function make_root(array $extra = []): string
 {
-    $root = sys_get_temp_dir() . '/ws-test-' . bin2hex(random_bytes(4));
+    $root = ws_tmp_root();
     mkdir($root . '/data', 0777, true);
     mkdir($root . '/issues/web', 0777, true);
     copy(__DIR__ . '/../data/groups.json', $root . '/data/groups.json');

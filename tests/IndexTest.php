@@ -5,7 +5,7 @@
 function idx_copy(): string
 {
     $src = realpath(__DIR__ . '/..');
-    $dst = sys_get_temp_dir() . '/ws-idx-' . bin2hex(random_bytes(4));
+    $dst = ws_tmp_root('ws-idx-');
     mkdir($dst);
     foreach (['index.php'] as $f) copy("$src/$f", "$dst/$f");
     foreach (['src', 'lib', 'data', 'templates'] as $d) {

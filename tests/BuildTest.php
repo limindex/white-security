@@ -137,9 +137,9 @@ test('build: 표시 없는 비어 있지 않은 임시 폴더와 링크로 우�
     $root = make_root();
     mkdir("$root/lib"); file_put_contents("$root/lib/keep.txt", 'x');
     mkdir("$root/src"); file_put_contents("$root/src/keep.txt", 'x');
-    $dir = sys_get_temp_dir() . '/ws-out-' . bin2hex(random_bytes(4));
+    $dir = ws_tmp_root('ws-out-');
     mkdir($dir); file_put_contents("$dir/sentinel.txt", 'x');
-    $link = sys_get_temp_dir() . '/ws-link-' . bin2hex(random_bytes(4));
+    $link = ws_tmp_root('ws-link-');
     symlink("$root/src", $link);
     foreach ([$dir => "$dir/sentinel.txt", $link => "$root/src/keep.txt"] as $o => $sentinel) {
         exec(escapeshellarg(BT_PHP) . ' ' . escapeshellarg(__DIR__ . '/../build.php') . ' --root=' . escapeshellarg($root) . ' --out=' . escapeshellarg($o) . ' 2>&1', $l, $c);
@@ -148,7 +148,7 @@ test('build: 표시 없는 비어 있지 않은 임시 폴더와 링크로 우�
     }
     assert_true(is_file("$root/lib/keep.txt"));
     // 표시가 생긴 뒤에는 같은 폴더를 다시 빌드할 수 있다
-    $fresh = sys_get_temp_dir() . '/ws-out-' . bin2hex(random_bytes(4));
+    $fresh = ws_tmp_root('ws-out-');
     foreach ([1, 2] as $n) {
         exec(escapeshellarg(BT_PHP) . ' ' . escapeshellarg(__DIR__ . '/../build.php') . ' --root=' . escapeshellarg($root) . ' --out=' . escapeshellarg($fresh) . ' 2>&1', $l, $c);
         assert_same(0, $c, "빌드 $n");

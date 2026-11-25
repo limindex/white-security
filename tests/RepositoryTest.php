@@ -26,7 +26,7 @@ test('Repository: 검색 색인은 300자 이하 text', function () {
 });
 
 test('Repository: issues 폴더가 없어도 빈 저장소', function () {
-    $root = sys_get_temp_dir() . '/ws-test-' . bin2hex(random_bytes(4));
+    $root = ws_tmp_root();
     mkdir($root . '/data', 0777, true);
     copy(__DIR__ . '/../data/groups.json', $root . '/data/groups.json');
     assert_same([], Repository::load($root)->all());
