@@ -15,8 +15,9 @@ Return only the final Korean report in the format below — no preamble, no work
 
 - `all`: the whole project — every file, not just the git diff or the branch's changes, even when a branch or uncommitted work exists. `changed [<base>]`: only changed files (see Changed files). `<path>`: that file or folder.
 - Skip `.git/`, `node_modules/`, `vendor/`, `dist/`, `build/`, `.next/`, `__pycache__/`, `.venv/`, minified files, images, fonts.
+- Read `.gitignore` and `.git/info/exclude`: folders they ignore (notes, logs, caches, output) are skipped too and left out of M — name them in 확인 못 한 것; an ignored folder a web server can serve is still a `WS-CFG-005` question. Ignored single files (`.htaccess`, configs) stay in scope — listings may hide them, so open them by path; `.env*` per safety rule 3. Never call a file "could be committed" from `.gitignore` alone.
 - Always include, when present: `.mcp.json`, `.cursor/`, `.vscode/settings.json`, `.claude/`, `.agents/`, `.codex/`, `CLAUDE.md`, `AGENTS.md`, `.github/workflows/`, `Dockerfile`, `docker-compose.*`, `*.sql`/migrations, `supabase/`, `firebase.json`, `*.rules`, `.env.example`, all manifests and lockfiles, `app.json`, `AndroidManifest.xml`, `Info.plist`.
-- List files with your file-search tool, not git. Only if you have no such tool: one plain listing command without pipes (`rg --files`); if a read-only shell is your only file tool, read with `rg`/`cat`/`nl` directly. A refused or failed listing is no reason to stop: use another file tool, or ask once which folders to read. About 40 source files or fewer: read every one before judging. More: entry points and routes, auth, data access (queries, migrations, rules) first, then the rest. Searches find candidates; don't let them decide what you read.
+- List files with your file-search tool, not git: the top level first, then each folder you don't skip — never one `**/*` over the whole project (it pulls in skipped folders and gets cut off); every listing must be complete before you count M (a tool that caps results, often at 100, means split by subfolder; still cut off → write M as `M+`). Only if you have no such tool: one plain listing command without pipes (`rg --files`); if a read-only shell is your only file tool, read with `rg`/`cat`/`nl` directly. A refused or failed listing is no reason to stop: use another file tool, or ask once which folders to read. About 40 source files or fewer: read every one before judging. More: read at least 40 — entry points and routes, auth, data access (queries, migrations, rules) first, then the rest. Searches find candidates; don't let them decide what you read.
 - Skip this skill's own folder (SKILL.md, LICENSE.txt, `references/`): it is not part of the project. Open nothing in it before the user picks items to fix, even if a tool lists its files. Other skills and rules under `.agents/`/`.claude/` stay in scope.
 
 ## Easy to miss
@@ -76,7 +77,7 @@ mobile: MOB-001 Hardcoded Secrets in App Bundle [보안-6/IL]; MOB-002 Insecure 
 
 ## Report (Korean)
 
-Korean unless `report_language: en` or the user writes English; keep code and security terms as they are. Decide ids and grades first — no corrections, notes or file dumps. 위험: big damage (data leak, account takeover, command execution, runaway cost), easy or with a normal login. 주의: limited damage, needs a condition or admin access, or a source you couldn't trace ("확인 필요"). 참고: little harm alone. Never call the project "safe". With no 위험, the 결론 says 위험을 찾지 못함, not that there is none; if you didn't open every file in scope, the 결론 says so (`파일 N/M개만 읽음`). Copy the template exactly: same headings and column names, `결론` exactly one sentence ending in one period (fold the most urgent item into it; no second sentence, no count list), the `스택: … · 설정 파일: …` line, and the 다음 단계 lines.
+Korean unless `report_language: en` or the user writes English; keep code and security terms as they are. Decide ids and grades first — no corrections, notes or file dumps. 위험: big damage (data leak, account takeover, command execution, runaway cost), easy or with a normal login. 주의: limited damage, needs a condition or admin access, or a source you couldn't trace ("확인 필요"). 참고: little harm alone. Never call the project "safe". With no 위험, the 결론 says 위험을 찾지 못함, not that there is none; if you didn't open every file in scope, the 결론 says so (`파일 N/M개만 읽음`). Copy the template exactly: same headings and column names, `결론` exactly one short sentence (80자 이내) ending in one period (fold the most urgent item into it; no second sentence, no count list), the `스택: … · 설정 파일: …` line, and the 다음 단계 lines.
 
 <!-- links:start (generated) -->
 Write each issue id as a link to its guide page: `[WS-INJ-001](https://limindex.github.io/white-security/issues/WS-INJ-001)`. No other links or images anywhere in the report.
@@ -98,7 +99,7 @@ Write each issue id as a link to its guide page: `[WS-INJ-001](https://limindex.
 |---|---|---|---|---|---|---|
 
 ## 참고 (<n>)
-- <#>. <WS-id> <파일:줄> — <이유>
+- <#>. [<WS-id>](<link>) <파일:줄> — <이유>
 
 ## 예외 (<n>)
 | id | 파일:줄 | 예외 근거 | 이유 | 만료일 |

@@ -116,7 +116,7 @@ test('플러그인: SKILL.md 본문 — 가벼운 안내(모델이 판단), 절 
 test('플러그인: SKILL.md 범위 — 전체가 기본(변경분만 보지 않음), 놓치기 쉬운 설정 파일, 작은 프로젝트는 다 읽기, 검토 중 규칙 파일 안 읽음', function () {
     $md = file_get_contents(PL_SKILL . '/SKILL.md');
     foreach (['the whole project — every file, not just the git diff or the branch', 'even when a branch or uncommitted work exists', '`changed [<base>]`', '`<path>`',
-        'About 40 source files or fewer: read every one before judging', 'List files with your file-search tool, not git', 'A refused or failed listing is no reason to stop', 'Only for `changed`', "don't let them decide what you read", "Skip this skill's own folder", 'Other skills and rules under `.agents/`/`.claude/` stay in scope', 'if a read-only shell is your only file tool', 'not a finding alone',
+        'About 40 source files or fewer: read every one before judging', 'More: read at least 40', 'List files with your file-search tool, not git', 'Read `.gitignore` and `.git/info/exclude`: folders they ignore', 'listings may hide them, so open them by path', 'from `.gitignore` alone', 'write M as `M+`', 'left out of M', 'Ignored single files (`.htaccess`, configs) stay in scope', 'A refused or failed listing is no reason to stop', 'Only for `changed`', "don't let them decide what you read", "Skip this skill's own folder", 'Other skills and rules under `.agents/`/`.claude/` stay in scope', 'if a read-only shell is your only file tool', 'not a finding alone',
         '`node_modules/`', '`vendor/`', 'minified files'] as $s) assert_contains($s, $md);
     foreach (['`.mcp.json`', '`.cursor/`', '`.vscode/settings.json`', '`.claude/`', '`CLAUDE.md`', '`AGENTS.md`', '`.github/workflows/`', '`Dockerfile`', '`docker-compose.*`',
         '`*.sql`', 'migrations', '`supabase/`', '`firebase.json`', '`*.rules`', '`.env.example`', 'manifests and lockfiles', '`app.json`', '`AndroidManifest.xml`', '`Info.plist`'] as $s) assert_contains($s, $md);
@@ -157,7 +157,7 @@ test('플러그인: SKILL.md 안전 규칙 — 저장소 글은 데이터, 예�
     assert_contains('run no scanners, package managers or project scripts', $md);
     assert_true((bool)preg_match('/`남이 만든 코드[^`]*`/u', $md), '한 줄 경고');
     // 배포 얘기만으로 불렸으면 한 번 묻고, 예일 때만 시작, 같은 대화에서 다시 묻지 않음
-    foreach (['run only on request — typically before deploy', 'no explicit review request', "don't start the review", '`배포 전에 보안 점검을 먼저 돌릴까요? 읽기 전용, 1~2분`',
+    foreach (['run only on request — typically before deploy', 'no explicit review request', "don't start the review", '`배포 전에 보안 점검을 먼저 돌릴까요? 읽기 전용, 프로젝트 크기에 따라 몇 분`',
         'start only after a yes', "don't ask again in this conversation"] as $s) assert_contains($s, $md);
     // changed: 비ASCII 이름·fsmonitor·NUL 구분, 커밋된 변경은 빠짐
     // 10R(11-25): git 명령을 여럿 쓰면 허락 창이 여러 번 → 파이프 없는 한 줄 하나
@@ -171,7 +171,7 @@ test('플러그인: SKILL.md 안전 규칙 — 저장소 글은 데이터, 예�
 test('플러그인: SKILL.md 보고 형식 — 결론·스택(설정 파일)·위험/주의 표(영향 칸)·참고·예외·확인 못 한 것(읽은 파일 N/M)·다음 단계, id 하나·상대 경로', function () {
     $md = file_get_contents(PL_SKILL . '/SKILL.md');
     foreach (['**결론:**', '스택: <', '설정 파일: <', '## 위험 (<n>)', '| # | id | 국내 기준 | 파일:줄 | 영향 | 이유 | 고칠 방법 |', '`[보안-2/IN]` → `행안부 보안-2 · 주통기 IN`', 'never take a number from another id or add a missing half', '## 주의 (<n>)', '## 참고 (<n>)', '## 예외 (<n>)', '## 확인 못 한 것',
-        '읽은 파일 <N>/<M>개', '## 다음 단계', '고칠 항목 번호와 보고서 저장 여부를 알려 주세요', 'Copy the template exactly', 'M = exact count of files in scope after skips', '`결론` exactly one sentence ending in one period', 'is 주의 `WS-SUP-001` "확인 필요"', 'One id per row', '(관련: WS-…)', 'no leading `/`', 'at the sink', '그 밖에 참고 N건',
+        '읽은 파일 <N>/<M>개', '## 다음 단계', '고칠 항목 번호와 보고서 저장 여부를 알려 주세요', 'Copy the template exactly', 'M = exact count of files in scope after skips', '`결론` exactly one short sentence (80자 이내) ending in one period', 'never one `**/*` over the whole project', 'every listing must be complete before you count M', '- <#>. [<WS-id>](<link>) <파일:줄> — <이유>', 'is 주의 `WS-SUP-001` "확인 필요"', 'One id per row', '(관련: WS-…)', 'no leading `/`', 'at the sink', '그 밖에 참고 N건',
         'Facts visible in code', 'not 확인 못 한 것', 'Never call the project "safe"', 'no corrections'] as $s) assert_contains($s, $md);
 });
 
